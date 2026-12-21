@@ -11,6 +11,10 @@ OCR start the moment you let go of the mouse and run in parallel, so the
 toolbar's actions are instant. There is no Python and no screenshot round trip
 through `grim`.
 
+> An independent, community-made plugin for Omarchy. It is not affiliated with,
+> endorsed by or sponsored by Google, and it is not Google's Circle to Search
+> feature for Android. See the [disclaimer](#disclaimer).
+
 ## Install
 
 It needs these Arch packages: `tesseract`, `tesseract-data-eng`, `zbar` and
@@ -99,6 +103,27 @@ The shell does not always swap a running service on hot reload; run
 
 Issues and pull requests are welcome. Keep plugin text in `i18n/` and render
 dynamic text as plain text.
+
+## Disclaimer
+
+This is an independent open-source project made for the Omarchy desktop. It is
+not affiliated with, endorsed by, sponsored by or otherwise connected to Google
+LLC or its Android "Circle to Search" feature. It contains no Google code,
+designs, icons or other assets, and is not built on Google software. Its own
+code is original and released under the MIT license.
+
+Google and Google Lens are trademarks of Google LLC, and "Circle to Search" is
+a name Google uses for one of its products. These names appear here only to
+describe what the plugin does and which service it can hand an image to. All
+other trademarks belong to their respective owners.
+
+Google Lens is a third-party service. When you choose Lens, your browser sends
+the selected image to Google, and Google's own terms and privacy policy apply.
+This project does not control and is not responsible for that service, which
+can change or stop working at any time.
+
+The software is provided "as is", without warranty of any kind, as set out in
+the [license](LICENSE).
 
 ## License
 
