@@ -1,18 +1,17 @@
 #!/bin/sh
 # Open a Google Lens visual search for an image in the default browser.
 #
-# Usage: lens.sh <image.jpg> [clipboard.png]
+# Usage: lens.sh <image.jpg>
 #
-# Writes a self-submitting upload page next to the image (in the private
-# runtime dir), opens it, and removes it after 30 seconds. The image leaves
-# this machine only through the browser's own upload to Google Lens. The
-# optional PNG is also put on the clipboard as a fallback. The image argument
-# is consumed (deleted) once the page is written.
+# Writes a self-submitting upload page next to the image (in the plugin's
+# owner-only runtime folder), opens it, and removes it after 30 seconds. The
+# image leaves this machine only through the browser's own upload to Google
+# Lens, and never touches the clipboard. The image argument is consumed
+# (deleted) once the page is written.
 
 set -eu
 
 img=${1:?image required}
-clip=${2:-}
 [ -f "$img" ] || exit 1
 
 umask 077
@@ -24,10 +23,6 @@ case $img in
   *.png) mime=image/png ;;
   *) mime=image/jpeg ;;
 esac
-
-if [ -n "$clip" ] && [ -f "$clip" ]; then
-  wl-copy -t image/png <"$clip" >/dev/null 2>&1 || true
-fi
 
 head='<!doctype html>
 <html lang="en">

@@ -23,11 +23,11 @@ Item {
 
   readonly property string lensScript: Qt.resolvedUrl("scripts/lens.sh").toString().replace(/^file:\/\//, "")
   readonly property string configPath: Quickshell.env("HOME") + "/.config/omarchy/circle-to-search.json"
-  // Private (0700) tmpfs owned by the user; screenshots never touch disk.
-  readonly property string workDir: {
-    var runtime = Quickshell.env("XDG_RUNTIME_DIR")
-    return runtime && runtime.length > 0 ? runtime : Quickshell.env("HOME") + "/.cache"
-  }
+  // Screenshots live only in an owner-only folder inside XDG_RUNTIME_DIR (a
+  // per-user tmpfs). Without one that verifies as private, nothing is captured.
+  readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || ""
+  readonly property string workDir: runtimeDir.length > 0 ? runtimeDir + "/circle-to-search" : ""
+  property bool workDirReady: false
   readonly property string glyph: "\u{F0978}"
 
   property bool opened: false
@@ -71,9 +71,40 @@ Item {
     onFileChanged: reload()
   }
 
-  // Leftovers from a shell that died mid-capture.
-  Component.onCompleted: Quickshell.execDetached(["sh", "-c",
-    'rm -f -- "$1"/circle-to-search-*.png "$1"/circle-to-search-*.jpg', "sh", root.workDir])
+  Component.onCompleted: prepareWorkDir(false)
+
+  // Create and verify the private folder, and clear leftovers from a shell that
+  // died mid-capture. A Lens page from the last minute is left for the browser.
+  Process {
+    id: workDirCheck
+    property bool openAfter: false
+    command: ["sh", "-c", [
+      'r=$1; d=$r/circle-to-search',
+      'case $r in /*) ;; *) exit 1 ;; esac',
+      '[ -d "$r" ] && [ ! -L "$r" ] && [ -O "$r" ] || exit 1',
+      '[ -e "$d" ] || [ -L "$d" ] || mkdir -m 700 -- "$d" || exit 1',
+      '[ -d "$d" ] && [ ! -L "$d" ] && [ -O "$d" ] || exit 1',
+      'chmod 700 -- "$d" && [ "$(stat -c %a -- "$d")" = 700 ] || exit 1',
+      'find "$d" -mindepth 1 -maxdepth 1 -type f ! \\( -name "*.html" -mmin -1 \\) -delete'
+    ].join("\n"), "sh", root.runtimeDir]
+    onExited: function(code) {
+      root.workDirReady = code === 0 && root.runtimeDir.length > 0
+      var openNow = openAfter
+      openAfter = false
+      if (!openNow) return
+      if (root.workDirReady) root.open()
+      else root.notify(strings.t("noRuntimeDir", "Needs a private XDG_RUNTIME_DIR to capture the screen"), "", true)
+    }
+  }
+
+  function prepareWorkDir(openAfter) {
+    if (workDirCheck.running) {
+      if (openAfter) workDirCheck.openAfter = true
+      return
+    }
+    workDirCheck.openAfter = openAfter
+    workDirCheck.running = true
+  }
 
   // ---------------------------------------------------------------- lifecycle
 
@@ -84,6 +115,7 @@ Item {
 
   function open() {
     if (root.opened) return
+    if (!root.workDirReady) return prepareWorkDir(true)
     resetSelection()
     root.opened = true
   }
@@ -95,6 +127,16 @@ Item {
 
   function newPath(ext) {
     return root.workDir + "/circle-to-search-" + Date.now() + "-" + root.selectionSerial + "." + ext
+  }
+
+  // Saved files get owner-only permissions too (the folder already is 700).
+  function saveImage(result, path) {
+    if (!result.saveToFile(path)) {
+      root.workDirReady = false
+      return false
+    }
+    Quickshell.execDetached(["chmod", "600", "--", path])
+    return true
   }
 
   function discardFiles() {
@@ -166,7 +208,7 @@ Item {
       var ok = cropLayer.grabToImage(function(result) {
         if (serial !== root.selectionSerial || !root.opened) return
         var path = root.newPath("png")
-        if (!result.saveToFile(path)) {
+        if (!root.saveImage(result, path)) {
           root.cropping = false
           root.pendingAction = ""
           root.statusMessage = strings.t("failed", "Something went wrong")
@@ -191,7 +233,7 @@ Item {
       var ocrOk = cropLayer.grabToImage(function(result) {
         if (serial !== root.selectionSerial || !root.opened) return
         var path = root.newPath("ocr.png")
-        if (!result.saveToFile(path)) return root.finishOcr("")
+        if (!root.saveImage(result, path)) return root.finishOcr("")
         root.ocrPath = path
         root.runOcr(path)
       }, Qt.size(ocrSize.width, ocrSize.height))
@@ -254,12 +296,12 @@ Item {
     var launch = function(result) {
       if (serial !== root.selectionSerial) return
       var jpg = root.newPath("jpg")
-      if (!result.saveToFile(jpg)) {
+      if (!root.saveImage(result, jpg)) {
         root.busy = false
         root.statusMessage = strings.t("failed", "Something went wrong")
         return
       }
-      root.runAction(["sh", root.lensScript, jpg, root.cropPath], "", "")
+      root.runAction(["sh", root.lensScript, jpg], "", "")
     }
     var native = MathHelper.fitWithin(selectionBounds.width * bufferScale(), selectionBounds.height * bufferScale(), 1e9)
     if (size.width === native.width && size.height === native.height) launch(full)

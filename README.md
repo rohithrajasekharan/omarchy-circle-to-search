@@ -86,8 +86,14 @@ Draw around something, then:
 QR codes and text are read on your machine. Only Google Lens sends anything
 off it: the cropped image, uploaded by your own browser from a temporary page
 that is deleted after 30 seconds. Text search sends the detected text to the
-search engine you picked. Crops live in `$XDG_RUNTIME_DIR` (private and in
-memory) and are deleted when the overlay closes.
+search engine you picked.
+
+Screenshots never touch disk. Crops are kept in an owner-only folder
+(`$XDG_RUNTIME_DIR/circle-to-search`, mode 700, in memory). The plugin checks
+that folder is private when the shell starts and again if a save ever fails;
+without a private `XDG_RUNTIME_DIR` it refuses to capture. Crops are deleted when the overlay closes, and leftovers
+are cleared when the shell starts. The clipboard is only changed by the Copy
+actions you choose: Lens never puts the image on the clipboard.
 
 ## Development
 

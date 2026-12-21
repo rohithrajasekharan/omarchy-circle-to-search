@@ -21,5 +21,6 @@
   "behaviorBar": "Show bar",
   "behaviorInstant": "Search now",
   "shortcut": "Shortcut",
-  "privacy": "Text and QR codes are read on this machine. Only Lens sends the crop, directly from your browser to Google."
+  "privacy": "Text and QR codes are read on this machine. Only Lens sends the crop, directly from your browser to Google.",
+  "noRuntimeDir": "Needs a private XDG_RUNTIME_DIR to capture the screen"
 }

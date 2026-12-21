@@ -12,6 +12,11 @@
 - Google Lens uploads a smaller JPEG; the helper is a short POSIX shell script.
 - No more Python or Pillow dependency.
 - The service reloads with the shell's plugin reload (no `keepLoaded`).
+- Crops live only in a verified owner-only folder in `$XDG_RUNTIME_DIR`; with
+  no private runtime directory the plugin refuses to capture instead of
+  falling back to disk.
+- Google Lens no longer copies the image to the clipboard; only Copy image
+  does.
 
 ## 1.0.0
 
