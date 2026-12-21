@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "rohith.circle-to-search",
+  "name": "Circle to Search",
+  "version": "1.1.0",
+  "author": "rohith",
+  "description": "Draw a circle around anything on screen to search it visually with Google Lens, search or copy its text (local OCR), or open a QR code.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Circle to Search",
+    "description": "Launch Circle to Search overlay from the top bar",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

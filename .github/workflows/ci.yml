@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Manifest and translations are valid JSON
+        run: |
+          for f in manifest.json i18n/*.json; do jq empty "$f"; done
+          jq -e '.schemaVersion == 1 and .id == "rohith.circle-to-search" and (.entryPoints.service | type == "string") and (.entryPoints.barWidget | type == "string")' manifest.json
+          for f in $(jq -r '.entryPoints[]' manifest.json); do test -f "$f"; done
+
+      - name: Shell script
+        run: |
+          sh -n scripts/lens.sh
+          shellcheck -S warning scripts/lens.sh
+
+      - name: Helper tests
+        run: node tests/selection-math.test.js
