@@ -4,6 +4,7 @@
   "name": "Circle to Search",
   "version": "1.1.0",
   "author": "rohith",
+  "license": "MIT",
   "description": "Draw a circle around anything on screen to search it visually with Google Lens, search or copy its text (local OCR), or open a QR code.",
   "kinds": [
     "service",

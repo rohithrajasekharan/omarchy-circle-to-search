@@ -1,5 +1,7 @@
 # Circle to Search for Omarchy
 
+![Circle to Search: a selection around a card on screen, with the Lens, Open link, Search text, Copy text and Copy image toolbar](preview.png)
+
 Circle anything on screen to search it with Google Lens, search or copy its
 text, open a QR code, or copy the image.
 
@@ -11,15 +13,25 @@ through `grim`.
 
 ## Install
 
+It needs these Arch packages: `tesseract`, `tesseract-data-eng`, `zbar` and
+`wl-clipboard`. For OCR in other languages, add `tesseract-data-<lang>` and set
+`ocrLang` (below). Then:
+
 ```bash
-sudo pacman -S --needed tesseract tesseract-data-eng zbar wl-clipboard
 omarchy plugin add https://github.com/rohithrajasekharan/omarchy-circle-to-search.git --enable
 ```
 
 Update later with `omarchy plugin update rohith.circle-to-search`.
 
-For OCR in other languages, install `tesseract-data-<lang>` and set `ocrLang`
-(below).
+## Remove
+
+```bash
+omarchy plugin remove rohith.circle-to-search
+rm -f ~/.config/omarchy/circle-to-search.json
+```
+
+Also delete the shortcut binding below from `~/.config/hypr/bindings.lua` if
+you added it.
 
 ## Shortcut
 
