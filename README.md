@@ -91,8 +91,10 @@ search engine you picked.
 Screenshots never touch disk. Crops are kept in an owner-only folder
 (`$XDG_RUNTIME_DIR/circle-to-search`, mode 700, in memory). The plugin checks
 that folder is private when the shell starts and again if a save ever fails;
-without a private `XDG_RUNTIME_DIR` it refuses to capture. Crops are deleted when the overlay closes, and leftovers
-are cleared when the shell starts. The clipboard is only changed by the Copy
+without a private `XDG_RUNTIME_DIR` it refuses to capture. Crops are deleted when the overlay closes, and the plugin's
+own leftovers (files it named) are cleared when the shell starts; nothing else
+in that folder is touched, and an existing folder that is not owner-only is
+refused rather than changed. The clipboard is only changed by the Copy
 actions you choose: Lens never puts the image on the clipboard.
 
 ## Development

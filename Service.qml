@@ -73,8 +73,10 @@ Item {
 
   Component.onCompleted: prepareWorkDir(false)
 
-  // Create and verify the private folder, and clear leftovers from a shell that
-  // died mid-capture. A Lens page from the last minute is left for the browser.
+  // Create (or verify) the private folder, then clear only this plugin's own
+  // leftovers from a shell that died mid-capture: crops named
+  // circle-to-search-<time>-<n>.* and Lens pages over a minute old. An existing
+  // folder is never modified; if it is not owner-only, capture is refused.
   Process {
     id: workDirCheck
     property bool openAfter: false
@@ -84,8 +86,10 @@ Item {
       '[ -d "$r" ] && [ ! -L "$r" ] && [ -O "$r" ] || exit 1',
       '[ -e "$d" ] || [ -L "$d" ] || mkdir -m 700 -- "$d" || exit 1',
       '[ -d "$d" ] && [ ! -L "$d" ] && [ -O "$d" ] || exit 1',
-      'chmod 700 -- "$d" && [ "$(stat -c %a -- "$d")" = 700 ] || exit 1',
-      'find "$d" -mindepth 1 -maxdepth 1 -type f ! \\( -name "*.html" -mmin -1 \\) -delete'
+      '[ "$(stat -c %a -- "$d")" = 700 ] || exit 1',
+      'find "$d" -mindepth 1 -maxdepth 1 -type f -user "$(id -u)" -regextype posix-extended \\( '
+        + '-regex ".*/circle-to-search-[0-9]+-[0-9]+(\\\\.ocr)?\\\\.(png|jpg)" -o \\( '
+        + '-regex ".*/circle-to-search-lens-[A-Za-z0-9]{8}\\\\.html" -mmin +1 \\) \\) -delete'
     ].join("\n"), "sh", root.runtimeDir]
     onExited: function(code) {
       root.workDirReady = code === 0 && root.runtimeDir.length > 0

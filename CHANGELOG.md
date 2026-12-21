@@ -14,7 +14,8 @@
 - The service reloads with the shell's plugin reload (no `keepLoaded`).
 - Crops live only in a verified owner-only folder in `$XDG_RUNTIME_DIR`; with
   no private runtime directory the plugin refuses to capture instead of
-  falling back to disk.
+  falling back to disk. Startup cleanup removes only files the plugin named,
+  and an existing folder is verified, never modified.
 - Google Lens no longer copies the image to the clipboard; only Copy image
   does.
 
